@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 54
+names: ['Bag', 'Battery', 'Chair', 'Cup-mug', 'Door', 'Eye-glass', 'Fridge', 'Handbag', 'Keyboard', 'Laptop', 'Phone', 'Plastic bottle', 'Ruler', 'Screwdriver', 'Spoon', 'Stapler', 'TV', 'Table', 'Umbrella', 'Wallet', 'Watch', 'alarm_clock', 'book', 'bowl', 'box', 'calendar', 'chocolate', 'coin', 'couch', 'fire-extinguisher', 'flowerPot', 'glass-tumbler', 'hammer', 'ear-phone', 'helmet', 'jars', 'key', 'knife', 'computer-mouse', 'multimeter', 'pen', 'usb-stick', 'plate', 'printer', 'pushbutton', 'router', 'scissor', 'shoe', 'speaker', 'webcam','person','car','fork']
+
+roboflow:
+  workspace: testing-f6dvv
+  project: object_detection-0xfrc
+  version: 15
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/testing-f6dvv/object_detection-0xfrc/dataset/15

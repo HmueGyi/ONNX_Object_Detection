@@ -17,6 +17,9 @@ ONNX_Object_Detection/
 ├── train/
 │   ├── train_yolo.ipynb
 │   └── runs/
+│   └── data/
+│       └── cfg.yaml
+│       └── data.yaml
 ├── yolov8/
 │   ├── YOLOv8.py
 │   ├── utils.py

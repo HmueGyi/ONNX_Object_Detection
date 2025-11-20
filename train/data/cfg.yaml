@@ -1,0 +1,25 @@
+# --- Core Training ---
+epochs: 75          # Train longer to squeeze loss down
+imgsz: 640              # Higher resolution for better localization
+batch: 8                # GPU-dependent
+device: 0
+workers: 2
+cache: disk             # Speeds up training
+
+# --- Augmentation (minimal) ---
+mosaic: 0.0             # Disabled — avoid box distortion
+mixup: 0.0              # Disabled — not helpful for precise boxes
+hsv_h: 0.0              # Disable hue shift
+hsv_s: 0.2              # Very mild color augment
+hsv_v: 0.2              # Very mild brightness
+flipud: 0.0             # Disabled vertical flip
+fliplr: 0.3             # Some horizontal flip (still safe)
+degrees: 0.0            # No rotation
+scale: 0.1              # Slight zoom in/out
+translate: 0.02         # Very small shift
+shear: 0.0              # No shear
+perspective: 0.0        # No perspective
+
+# --- Training Stability ---
+label_smoothing: 0.0    # You have good labels — use full confidence
+patience: 20            # Allow time for box loss to reduce
