@@ -1,7 +1,7 @@
+import os
 import time
 import cv2
 import numpy as np
-import onnxruntime
 
 from yolov8.utils import xywh2xyxy, draw_detections, multiclass_nms
 
@@ -11,6 +11,9 @@ class YOLOv8:
     def __init__(self, path, conf_thres=0.7, iou_thres=0.5):
         self.conf_threshold = conf_thres
         self.iou_threshold = iou_thres
+        self.model_type = None
+        self.session = None
+        self.pt_model = None
 
         # Initialize model
         self.initialize_model(path)
@@ -19,20 +22,56 @@ class YOLOv8:
         return self.detect_objects(image)
 
     def initialize_model(self, path):
-        self.session = onnxruntime.InferenceSession(path,
-                                                    providers=onnxruntime.get_available_providers())
-        # Get model info
-        self.get_input_details()
-        self.get_output_details()
+        path = os.path.abspath(path)
+        ext = os.path.splitext(path)[1].lower()
+
+        if ext in [".onnx"]:
+            try:
+                import onnxruntime
+            except ImportError as e:
+                raise RuntimeError("onnxruntime is required for .onnx models. install via pip install onnxruntime") from e
+
+            self.model_type = "onnx"
+            self.session = onnxruntime.InferenceSession(path, providers=onnxruntime.get_available_providers())
+            self.get_input_details()
+            self.get_output_details()
+
+        elif ext in [".pt", ".pth"]:
+            try:
+                from ultralytics import YOLO
+            except ImportError as e:
+                raise RuntimeError("ultralytics is required for .pt/.pth models. install via pip install ultralytics") from e
+
+            self.model_type = "pt"
+            self.pt_model = YOLO(path)
+
+        else:
+            raise ValueError(f"Unsupported model format: {ext}. Use .onnx, .pt, or .pth")
 
 
     def detect_objects(self, image):
-        input_tensor = self.prepare_input(image)
+        if self.model_type == "onnx":
+            input_tensor = self.prepare_input(image)
+            outputs = self.inference(input_tensor)
+            self.boxes, self.scores, self.class_ids = self.process_output(outputs)
 
-        # Perform inference on the image
-        outputs = self.inference(input_tensor)
+        else:
+            # PT/Ultralytics path
+            results = self.pt_model(image)
+            if len(results) == 0:
+                self.boxes, self.scores, self.class_ids = [], [], []
+            else:
+                res = results[0]
+                if hasattr(res, "boxes") and res.boxes is not None:
+                    xyxy = res.boxes.xyxy.cpu().numpy() if hasattr(res.boxes, "xyxy") else np.zeros((0, 4))
+                    conf = res.boxes.conf.cpu().numpy() if hasattr(res.boxes, "conf") else np.zeros((0,))
+                    cls = res.boxes.cls.cpu().numpy().astype(int) if hasattr(res.boxes, "cls") else np.zeros((0,), dtype=int)
+                else:
+                    xyxy, conf, cls = np.zeros((0, 4)), np.zeros((0,)), np.zeros((0,), dtype=int)
 
-        self.boxes, self.scores, self.class_ids = self.process_output(outputs)
+                self.boxes = xyxy
+                self.scores = conf
+                self.class_ids = cls
 
         return self.boxes, self.scores, self.class_ids
 
